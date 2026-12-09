@@ -700,18 +700,16 @@ exports.getCEOIncidentAlerts = async (req, res) => {
 // 3.3 ============================================Engineering Expired AMC
 exports.getCEOExpiredAMCAlerts = async (req, res) => {
   try {
-    const {
-      Filter = "yesterday",
-      OrganizationID,
-    } = req.query;
+    const { Filter, OrganizationID } = req.query;
 
     // ========================================================
     // Filter Validation
     // ========================================================
 
-    const filter = String(Filter).trim().toLowerCase();
+    const filter = String(Filter ?? "").trim().toLowerCase();
 
     if (
+      filter &&
       !["yesterday", "weekly", "monthly", "yearly"]
         .includes(filter)
     ) {

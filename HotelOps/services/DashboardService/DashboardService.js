@@ -2666,11 +2666,12 @@ const getCEOExpiredAMCAlerts = async (data) => {
     // 1. Filter Validation
     // ========================================================
 
-    const filter = String(data.Filter || "yesterday")
+    const filter = String(data.Filter ?? "")
       .trim()
       .toLowerCase();
 
     if (
+      filter &&
       !["yesterday", "weekly", "monthly", "yearly"]
         .includes(filter)
     ) {
@@ -2686,7 +2687,9 @@ const getCEOExpiredAMCAlerts = async (data) => {
     // 3. Date Range (Existing Helper)
     // ========================================================
 
-    const dates = getDateRange(filter);
+    const dates = filter ? getDateRange(filter) : null;
+    const fromDate = dates?.CurrentFromDate || "0001-01-01";
+    const toDate = dates?.CurrentToDate || "9999-12-31";
 
     // ========================================================
     // 4. Total Expired AMC Count
@@ -2707,8 +2710,8 @@ const getCEOExpiredAMCAlerts = async (data) => {
           AND ($3::BIGINT IS NULL OR OrganizationID = $3::BIGINT);
       `,
       [
-        dates.CurrentFromDate,
-        dates.CurrentToDate,
+        fromDate,
+        toDate,
         organizationID || null,
       ]
     );
@@ -2757,8 +2760,8 @@ const getCEOExpiredAMCAlerts = async (data) => {
 ;
       `,
       [
-        dates.CurrentFromDate,
-        dates.CurrentToDate,
+        fromDate,
+        toDate,
         organizationID || null,
       ]
     );
@@ -2810,12 +2813,12 @@ const getCEOExpiredAMCAlerts = async (data) => {
       "CEO expired AMC alerts fetched successfully.",
       amcAlerts,
       {
-        Filter: filter,
+        Filter: filter || "all",
 
-        DateRange: {
+        DateRange: dates ? {
           FromDate: dates.CurrentFromDate,
           ToDate: dates.CurrentToDate,
-        },
+        } : null,
 
         TotalCount: totalCount,
       }
